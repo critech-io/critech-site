@@ -6,161 +6,17 @@
 <title>Critech.ai: ball tracking for every net</title>
 <meta name="description" content="Critech.ai turns one phone on a tripod into ball tracking for cricket nets: speed, length, line, swing and an LBW review for every delivery. Built in India for cricket everywhere.">
 <link rel="icon" href="img/icon.png">
-<style>
-@font-face { font-family: "Barlow Condensed"; src: url(fonts/BarlowCondensed-BoldItalic.ttf); font-weight: 700; font-style: italic; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url(fonts/BarlowCondensed-Bold.ttf); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Barlow Condensed"; src: url(fonts/BarlowCondensed-SemiBold.ttf); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Barlow"; src: url(fonts/Barlow-Regular.ttf); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Barlow"; src: url(fonts/Barlow-Medium.ttf); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Barlow"; src: url(fonts/Barlow-SemiBold.ttf); font-weight: 600; font-display: swap; }
-
-:root {
-  --navy: #070B1A; --deep: #0E1630; --rule: #223052; --lime: #C8F53C; --ink: #0A0F1F;
-  --pitch: #C9B48A; --cream: #F4EEDD; --turf: #1E5C2E; --ball: #CB2026; --text: #FFFFFF; --dim: #93A0C2;
-  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "Barlow", system-ui, sans-serif;
-  --page: min(1160px, 100% - 44px); --lean: 22px;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--navy); color: var(--text); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
-img { max-width: 100%; height: auto; display: block; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
-.page { width: var(--page); margin-inline: auto; }
-h1, h2, h3 { font-family: var(--display); font-weight: 700; font-style: italic; text-transform: uppercase; line-height: .95; letter-spacing: .01em; margin: 0; }
-h1 { font-size: clamp(3.4rem, 9.2vw, 7.4rem); }
-h2 { font-size: clamp(2.3rem, 5vw, 3.9rem); }
-h3 { font-size: 1.55rem; font-style: normal; letter-spacing: .02em; }
-p { margin: 0; max-width: 62ch; }
-.lead { font-size: clamp(1.08rem, 1.5vw, 1.28rem); color: #D5DBEC; }
-.dim { color: var(--dim); }
-
-/* The slanted plate: the one shape the brand owns. */
-.plate { display: inline-block; font: 700 italic 1.35rem/1 var(--display); text-transform: uppercase; letter-spacing: .05em; text-decoration: none;
-  padding: 17px 34px 16px; background: var(--lime); color: var(--ink); clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); transition: transform .15s; }
-.plate:hover { transform: translateX(4px); }
-.plate.quiet { background: var(--deep); color: var(--text); }
-.plate:focus-visible { outline-offset: 6px; }
-
-/* Top bar */
-header { position: sticky; top: 0; z-index: 20; background: rgba(7, 11, 26, .88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
-header .page { display: flex; align-items: center; gap: 28px; height: 64px; }
-.mark { display: flex; align-items: center; gap: 10px; font: 700 italic 1.5rem/1 var(--display); letter-spacing: .06em; text-decoration: none; }
-.mark i { display: block; width: 7px; height: 22px; background: var(--lime); transform: skewX(-16deg); }
-.mark i + i { margin-left: -4px; }
-.mark b { color: var(--lime); font-weight: 700; }
-nav { margin-left: auto; display: flex; gap: 26px; align-items: center; }
-nav a { font: 600 1.05rem/1 var(--display); text-transform: uppercase; letter-spacing: .08em; text-decoration: none; color: var(--dim); }
-nav a:hover { color: var(--text); }
-nav .go { color: var(--lime); }
-
-/* Hero */
-.hero { padding: clamp(36px, 6vw, 78px) 0 clamp(48px, 7vw, 96px); overflow: hidden; }
-.hero .page { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: clamp(26px, 4vw, 60px); align-items: center; }
-.hero h1 span { display: block; color: var(--lime); }
-.hero .lead { margin-top: 26px; }
-.hero .acts { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 14px 6px; align-items: center; }
-.facts { margin: 44px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.facts li { font: 600 1.02rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--dim); padding: 14px 20px 13px 0; margin-right: 20px; border-right: 1px solid var(--rule); }
-.facts li:last-child { border: 0; margin: 0; }
-
-/* The live net: a delivery drawn the way the product draws it. */
-.net { position: relative; aspect-ratio: 4 / 5; background: #0b2a17; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%); }
-.net canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.badge { position: absolute; left: 14px; bottom: 16px; min-width: 186px; padding: 14px 26px 12px 30px; background: rgba(7, 11, 26, .9);
-  clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); border-top: 5px solid var(--lime); opacity: 0; transition: opacity .25s; }
-.badge small, .inset small { display: block; font: 600 .78rem/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
-.badge strong { font: 700 italic 3.3rem/.95 var(--display); }
-.badge em { font: 700 italic 1.25rem/1 var(--display); color: var(--lime); margin-left: 6px; }
-.inset { position: absolute; right: 14px; top: 14px; width: 132px; padding: 12px 12px 11px; background: rgba(7, 11, 26, .9); border-top: 4px solid var(--lime); opacity: 0; transition: opacity .25s; }
-.inset svg { display: block; width: 62px; margin: 9px auto 9px; }
-.inset b { display: block; font: 700 italic 1.12rem/1 var(--display); text-transform: uppercase; }
-.inset span { display: block; margin-top: 4px; font-size: .74rem; line-height: 1.25; color: var(--dim); }
-.net.shown .badge, .net.shown .inset { opacity: 1; }
-.caption { margin-top: 10px; font-size: .86rem; color: var(--dim); }
-
-/* Sections */
-section { padding: clamp(60px, 8vw, 116px) 0; }
-.intro { display: grid; gap: 18px; margin-bottom: clamp(30px, 4vw, 54px); }
-
-/* The ball report: laid out like a scorecard, because that is how cricket reads numbers. */
-.card { background: var(--cream); color: var(--ink); }
-.card .dim { color: #5B5744; }
-.sheet { width: 100%; border-collapse: collapse; border-top: 3px solid var(--ink); }
-.sheet th, .sheet td { text-align: left; padding: 17px 18px 15px 0; border-bottom: 1px solid rgba(10, 15, 31, .22); vertical-align: baseline; }
-.sheet th { font: 700 1.5rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; width: 24%; white-space: nowrap; }
-.sheet td.eg { font: 700 italic 1.9rem/1 var(--display); text-align: right; padding-right: 0; white-space: nowrap; width: 20%; }
-.sheet td.eg small { font: 600 .95rem/1 var(--display); font-style: normal; letter-spacing: .06em; color: #5B5744; margin-left: 4px; }
-.sheet caption { caption-side: bottom; text-align: left; padding-top: 14px; font-size: .9rem; color: #5B5744; }
-
-/* How it works */
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: step; border-top: 1px solid var(--rule); }
-.steps li { counter-increment: step; padding: 26px 28px 8px 0; border-right: 1px solid var(--rule); margin-right: 28px; }
-.steps li:last-child { border: 0; margin: 0; }
-.steps li::before { content: counter(step); display: block; font: 700 italic 4.6rem/.9 var(--display); color: var(--lime); margin-bottom: 14px; }
-.steps h3 { margin-bottom: 10px; }
-.steps p { color: var(--dim); }
-
-/* Picture beside words */
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 76px); align-items: center; }
-.split.flip > :first-child { order: 2; }
-.shot { border: 1px solid var(--rule); background: var(--deep); padding: 10px; transform: rotate(-1.2deg); box-shadow: 18px 18px 0 rgba(200, 245, 60, .09); }
-.split.flip .shot { transform: rotate(1.2deg); box-shadow: -18px 18px 0 rgba(200, 245, 60, .09); }
-.shot.tall { max-width: 380px; margin-inline: auto; }
-.shot figcaption { font-size: .82rem; color: var(--dim); padding: 9px 2px 0; }
-figure { margin: 0; }
-.points { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
-.points li { padding-left: 26px; position: relative; }
-.points li::before { content: ""; position: absolute; left: 0; top: .42em; width: 9px; height: 14px; background: var(--lime); transform: skewX(-16deg); }
-.points b { font-weight: 600; }
-.points span { color: var(--dim); }
-
-/* Honest numbers */
-.honest { background: var(--deep); border-block: 1px solid var(--rule); }
-.proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 40px; border-top: 1px solid var(--rule); }
-.proof div { padding: 24px 24px 0 0; margin-right: 24px; border-right: 1px solid var(--rule); }
-.proof div:last-child { border: 0; margin: 0; }
-.proof strong { display: block; font: 700 italic clamp(2.6rem, 5vw, 3.8rem)/.95 var(--display); }
-.proof strong small { font-size: .42em; font-style: normal; letter-spacing: .06em; color: var(--lime); margin-left: 6px; }
-.proof p { color: var(--dim); font-size: .98rem; margin-top: 8px; }
-.note { margin-top: 30px; padding: 16px 20px; border-left: 4px solid var(--lime); background: rgba(200, 245, 60, .06); max-width: 78ch; }
-
-/* Twenty-two yards */
-.yards { text-align: left; }
-.ruler { margin: 40px 0 34px; height: 64px; position: relative; background: var(--pitch); clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); }
-.ruler::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 22 - 2px), rgba(10, 15, 31, .5) calc(100% / 22 - 2px) calc(100% / 22)); }
-.ruler span { position: absolute; top: 50%; translate: 0 -50%; font: 700 italic 1.5rem/1 var(--display); color: var(--ink); letter-spacing: .04em; background: var(--pitch); padding: 4px 12px; }
-.ruler span:first-child { left: 38px; } .ruler span:last-child { right: 38px; }
-
-/* Pilot */
-.pilot { background: var(--lime); color: var(--ink); }
-.pilot .page { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(26px, 5vw, 70px); align-items: start; }
-.pilot p { color: #222b14; }
-.pilot .plate { background: var(--ink); color: var(--lime); margin-top: 28px; }
-.pilot ul { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ink); }
-.pilot li { padding: 15px 0 14px; border-bottom: 1px solid rgba(10, 15, 31, .3); font-weight: 500; }
-.pilot li b { font: 700 1.2rem/1 var(--display); text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: 4px; }
-#contact:empty { display: none; }
-#contact { margin-top: 18px; font-weight: 600; }
-
-footer { padding: 34px 0 44px; color: var(--dim); font-size: .92rem; }
-footer .page { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
-
-@media (max-width: 860px) {
-  .hero .page, .split, .pilot .page { grid-template-columns: 1fr; }
-  .split.flip > :first-child { order: 0; }
-  .net { max-width: 460px; }
-  nav a:not(.go) { display: none; }
-  .steps, .proof { grid-template-columns: 1fr; }
-  .steps li, .proof div { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--rule); padding: 22px 0; }
-  .sheet th { width: auto; white-space: normal; font-size: 1.25rem; }
-  .sheet td.what { display: none; }
-  .sheet td.eg { width: auto; font-size: 1.6rem; }
-  .facts li { border: 0; margin: 0; padding: 10px 18px 9px 0; }
-  .shot, .split.flip .shot { transform: none; box-shadow: none; }
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .plate { transition: none; } .badge, .inset { transition: none; } }
-</style>
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="canonical" href="https://critech.ai/">
+<meta name="theme-color" content="#070B1A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Critech.ai">
+<meta property="og:title" content="Critech.ai: every ball, measured">
+<meta property="og:description" content="One phone on a tripod becomes ball tracking for your nets: speed, length, line, swing and an LBW review for every delivery.">
+<meta property="og:url" content="https://critech.ai/">
+<meta property="og:image" content="https://critech.ai/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 
@@ -171,6 +27,7 @@ footer .page { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: cent
       <a href="#ball">Every ball</a>
       <a href="#academies">Academies</a>
       <a href="#accuracy">Accuracy</a>
+      <a href="#questions">Questions</a>
       <a class="go" href="#pilot">Run a pilot</a>
     </nav>
   </div>
@@ -270,7 +127,43 @@ footer .page { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: cent
   </div>
 </section>
 
-<section class="honest" id="accuracy">
+<section id="batting" style="padding-top:0">
+  <div class="page split">
+    <figure class="shot tall"><img src="img/highlight.jpg" alt="A frame from an exported highlight clip: the ball's path drawn down the pitch with the speed badge and pitch map on top." width="720" height="1280"><figcaption>A frame from an exported highlight clip of a test delivery.</figcaption></figure>
+    <div>
+      <h2>The shot, and the clip to prove it</h2>
+      <p class="lead" style="margin-top:18px">When the camera can see the ball leave the bat, Critech follows it and adds the shot to the batter's wagon wheel. Every measured ball can go out as a clip.</p>
+      <ul class="points">
+        <li><b>Wagon wheel.</b> <span>Drawn to scale for your ground, with the boundary set from 30 to 95 metres.</span></li>
+        <li><b>Shot direction and flight.</b> <span>Where it went, how high it left the bat and how far it would carry, shown as an estimate with its margin.</span></li>
+        <li><b>Predicted and confirmed runs are kept apart.</b> <span>A ring is our estimate. A filled dot is what the coach scored.</span></li>
+        <li><b>Highlights.</b> <span>A reel of the session and one clip per ball, with speed and pitch map on screen.</span></li>
+        <li><b>No guesses.</b> <span>If the ball is not visible after the bat, the shot is left blank for the coach to tag.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="kit" id="filming">
+  <div class="page">
+    <div class="intro">
+      <h2>What a good session needs</h2>
+      <p class="lead">The numbers are only as good as the video. This is the setup we ask for.</p>
+    </div>
+    <table class="sheet">
+      <tbody>
+        <tr><th scope="row">Phone</th><td class="what">Any recent phone that records slow motion. The app runs on Android phones and tablets during the pilot. Review also works in a browser.</td></tr>
+        <tr><th scope="row">Position</th><td class="what">On a tripod behind the bowler's stumps, high enough to see over the bowler, and still for the whole session.</td></tr>
+        <tr><th scope="row">In the picture</th><td class="what">Both sets of stumps. With one set visible, figures are marked approximate and no LBW decision is given.</td></tr>
+        <tr><th scope="row">Frame rate</th><td class="what">240 frames a second is best and 120 is good. At 30 the ball is seen only a few times, so speed and shot detail are limited.</td></tr>
+        <tr><th scope="row">Ball</th><td class="what">Red leather or a red tennis ball. Other colours are not supported yet.</td></tr>
+        <tr><th scope="row">Light</th><td class="what">Daylight or well-lit indoor nets. Avoid filming into the sun.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="honest" id="accuracy" style="border-top:0">
   <div class="page">
     <div class="intro">
       <h2>Numbers we will stand behind</h2>
@@ -292,6 +185,30 @@ footer .page { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: cent
     <div class="split" style="align-items:start">
       <p class="lead">A cricket pitch is the same length on a maidan in Mumbai and at a county ground in England. Critech is cricket technology for anyone with a net, a ball and a phone.</p>
       <p class="dim">Critech is built in India, where nets are crowded, pitches are often short and tennis balls are as common as leather. We build for those conditions first, because a tracker that works there will work at any net in the world.</p>
+    </div>
+  </div>
+</section>
+
+<section id="questions">
+  <div class="page">
+    <div class="intro"><h2>Questions coaches ask</h2></div>
+    <div class="asks">
+      <details><summary>Do we need sensors, a special ball or a second camera?</summary>
+        <p>No. One phone on a tripod is the whole kit. The ball and the stumps are found in the video.</p></details>
+      <details><summary>Is the app on Google Play?</summary>
+        <p>Not yet. Critech is in a pilot with academies. The Android app will be released on Google Play after the pilot, and this page will link to it when it is.</p></details>
+      <details><summary>What does it cost?</summary>
+        <p>The pilot is free. Prices for academies and clubs will be published here before the public release.</p></details>
+      <details><summary>How accurate is it?</summary>
+        <p>On simulated deliveries with known answers, speed is typically within 1 km/h and length within 10 cm. Tests on real nets against a speed gun are under way. See <a href="#accuracy">the accuracy section</a> for the full figures and their limits.</p></details>
+      <details><summary>Does it work for spin?</summary>
+        <p>Critech is built and tested for pace and medium pace first. Turn off the pitch is measured, but slow bowling has not been validated yet, so treat those figures with care.</p></details>
+      <details><summary>Can the LBW review be used in a match?</summary>
+        <p>It is a coaching aid, not an umpiring system. It shows where the ball pitched, where it struck and where it was heading, with a confidence figure. Decisions in a match stay with the umpire.</p></details>
+      <details><summary>Where do our videos go, and who can see them?</summary>
+        <p>Videos are uploaded to Critech's servers in India for analysis. Your academy sees them using its access code, and Critech staff open them only to run the service or when you ask for help. We do not sell data or show adverts. The <a href="privacy.html">privacy policy</a> has the detail, including how to have footage deleted.</p></details>
+      <details><summary>Our players are under 18. What do we need to do?</summary>
+        <p>Tell parents that sessions are filmed and why, and get their consent before a child's footage is uploaded. The <a href="privacy.html#children">section on young players</a> explains what we ask of an academy.</p></details>
     </div>
   </div>
 </section>
@@ -318,13 +235,19 @@ footer .page { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: cent
 <footer>
   <div class="page">
     <a class="mark" href="#top" aria-label="Critech.ai"><i></i><i></i><span>CRITECH<b>.AI</b></span></a>
-    <span>Built in India for cricket everywhere.</span>
+    <nav aria-label="Site">
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="support.html">Support</a>
+      <a href="delete.html">Delete your data</a>
+    </nav>
+    <span class="small">Built in India for cricket everywhere. &copy; 2026 Critech.ai</span>
   </div>
 </footer>
 
 <script>
-// Where pilot requests go. Leave empty until there is an address people can write to.
-const CONTACT_EMAIL = "";
+// Where pilot requests go.
+const CONTACT_EMAIL = "hello@critech.ai";
 
 if (CONTACT_EMAIL) {
   document.getElementById("ask").href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Critech.ai pilot");
