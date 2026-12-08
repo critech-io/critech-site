@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critech.ai: ball tracking for every net</title>
+<meta name="description" content="Critech.ai turns one phone on a tripod into ball tracking for cricket nets: speed, length, line, swing and an LBW review for every delivery. Built in India for cricket everywhere.">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face { font-family: "Barlow Condensed"; src: url(fonts/BarlowCondensed-BoldItalic.ttf); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(fonts/BarlowCondensed-Bold.ttf); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url(fonts/BarlowCondensed-SemiBold.ttf); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(fonts/Barlow-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(fonts/Barlow-Medium.ttf); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url(fonts/Barlow-SemiBold.ttf); font-weight: 600; font-display: swap; }
+
+:root {
+  --navy: #070B1A; --deep: #0E1630; --rule: #223052; --lime: #C8F53C; --ink: #0A0F1F;
+  --pitch: #C9B48A; --cream: #F4EEDD; --turf: #1E5C2E; --ball: #CB2026; --text: #FFFFFF; --dim: #93A0C2;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --body: "Barlow", system-ui, sans-serif;
+  --page: min(1160px, 100% - 44px); --lean: 22px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--navy); color: var(--text); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.page { width: var(--page); margin-inline: auto; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; font-style: italic; text-transform: uppercase; line-height: .95; letter-spacing: .01em; margin: 0; }
+h1 { font-size: clamp(3.4rem, 9.2vw, 7.4rem); }
+h2 { font-size: clamp(2.3rem, 5vw, 3.9rem); }
+h3 { font-size: 1.55rem; font-style: normal; letter-spacing: .02em; }
+p { margin: 0; max-width: 62ch; }
+.lead { font-size: clamp(1.08rem, 1.5vw, 1.28rem); color: #D5DBEC; }
+.dim { color: var(--dim); }
+
+/* The slanted plate: the one shape the brand owns. */
+.plate { display: inline-block; font: 700 italic 1.35rem/1 var(--display); text-transform: uppercase; letter-spacing: .05em; text-decoration: none;
+  padding: 17px 34px 16px; background: var(--lime); color: var(--ink); clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); transition: transform .15s; }
+.plate:hover { transform: translateX(4px); }
+.plate.quiet { background: var(--deep); color: var(--text); }
+.plate:focus-visible { outline-offset: 6px; }
+
+/* Top bar */
+header { position: sticky; top: 0; z-index: 20; background: rgba(7, 11, 26, .88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+header .page { display: flex; align-items: center; gap: 28px; height: 64px; }
+.mark { display: flex; align-items: center; gap: 10px; font: 700 italic 1.5rem/1 var(--display); letter-spacing: .06em; text-decoration: none; }
+.mark i { display: block; width: 7px; height: 22px; background: var(--lime); transform: skewX(-16deg); }
+.mark i + i { margin-left: -4px; }
+.mark b { color: var(--lime); font-weight: 700; }
+nav { margin-left: auto; display: flex; gap: 26px; align-items: center; }
+nav a { font: 600 1.05rem/1 var(--display); text-transform: uppercase; letter-spacing: .08em; text-decoration: none; color: var(--dim); }
+nav a:hover { color: var(--text); }
+nav .go { color: var(--lime); }
+
+/* Hero */
+.hero { padding: clamp(36px, 6vw, 78px) 0 clamp(48px, 7vw, 96px); overflow: hidden; }
+.hero .page { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: clamp(26px, 4vw, 60px); align-items: center; }
+.hero h1 span { display: block; color: var(--lime); }
+.hero .lead { margin-top: 26px; }
+.hero .acts { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 14px 6px; align-items: center; }
+.facts { margin: 44px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.facts li { font: 600 1.02rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--dim); padding: 14px 20px 13px 0; margin-right: 20px; border-right: 1px solid var(--rule); }
+.facts li:last-child { border: 0; margin: 0; }
+
+/* The live net: a delivery drawn the way the product draws it. */
+.net { position: relative; aspect-ratio: 4 / 5; background: #0b2a17; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 34px) 100%, 0 100%); }
+.net canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.badge { position: absolute; left: 14px; bottom: 16px; min-width: 186px; padding: 14px 26px 12px 30px; background: rgba(7, 11, 26, .9);
+  clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); border-top: 5px solid var(--lime); opacity: 0; transition: opacity .25s; }
+.badge small, .inset small { display: block; font: 600 .78rem/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.badge strong { font: 700 italic 3.3rem/.95 var(--display); }
+.badge em { font: 700 italic 1.25rem/1 var(--display); color: var(--lime); margin-left: 6px; }
+.inset { position: absolute; right: 14px; top: 14px; width: 132px; padding: 12px 12px 11px; background: rgba(7, 11, 26, .9); border-top: 4px solid var(--lime); opacity: 0; transition: opacity .25s; }
+.inset svg { display: block; width: 62px; margin: 9px auto 9px; }
+.inset b { display: block; font: 700 italic 1.12rem/1 var(--display); text-transform: uppercase; }
+.inset span { display: block; margin-top: 4px; font-size: .74rem; line-height: 1.25; color: var(--dim); }
+.net.shown .badge, .net.shown .inset { opacity: 1; }
+.caption { margin-top: 10px; font-size: .86rem; color: var(--dim); }
+
+/* Sections */
+section { padding: clamp(60px, 8vw, 116px) 0; }
+.intro { display: grid; gap: 18px; margin-bottom: clamp(30px, 4vw, 54px); }
+
+/* The ball report: laid out like a scorecard, because that is how cricket reads numbers. */
+.card { background: var(--cream); color: var(--ink); }
+.card .dim { color: #5B5744; }
+.sheet { width: 100%; border-collapse: collapse; border-top: 3px solid var(--ink); }
+.sheet th, .sheet td { text-align: left; padding: 17px 18px 15px 0; border-bottom: 1px solid rgba(10, 15, 31, .22); vertical-align: baseline; }
+.sheet th { font: 700 1.5rem/1 var(--display); text-transform: uppercase; letter-spacing: .02em; width: 24%; white-space: nowrap; }
+.sheet td.eg { font: 700 italic 1.9rem/1 var(--display); text-align: right; padding-right: 0; white-space: nowrap; width: 20%; }
+.sheet td.eg small { font: 600 .95rem/1 var(--display); font-style: normal; letter-spacing: .06em; color: #5B5744; margin-left: 4px; }
+.sheet caption { caption-side: bottom; text-align: left; padding-top: 14px; font-size: .9rem; color: #5B5744; }
+
+/* How it works */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: step; border-top: 1px solid var(--rule); }
+.steps li { counter-increment: step; padding: 26px 28px 8px 0; border-right: 1px solid var(--rule); margin-right: 28px; }
+.steps li:last-child { border: 0; margin: 0; }
+.steps li::before { content: counter(step); display: block; font: 700 italic 4.6rem/.9 var(--display); color: var(--lime); margin-bottom: 14px; }
+.steps h3 { margin-bottom: 10px; }
+.steps p { color: var(--dim); }
+
+/* Picture beside words */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 76px); align-items: center; }
+.split.flip > :first-child { order: 2; }
+.shot { border: 1px solid var(--rule); background: var(--deep); padding: 10px; transform: rotate(-1.2deg); box-shadow: 18px 18px 0 rgba(200, 245, 60, .09); }
+.split.flip .shot { transform: rotate(1.2deg); box-shadow: -18px 18px 0 rgba(200, 245, 60, .09); }
+.shot.tall { max-width: 380px; margin-inline: auto; }
+.shot figcaption { font-size: .82rem; color: var(--dim); padding: 9px 2px 0; }
+figure { margin: 0; }
+.points { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
+.points li { padding-left: 26px; position: relative; }
+.points li::before { content: ""; position: absolute; left: 0; top: .42em; width: 9px; height: 14px; background: var(--lime); transform: skewX(-16deg); }
+.points b { font-weight: 600; }
+.points span { color: var(--dim); }
+
+/* Honest numbers */
+.honest { background: var(--deep); border-block: 1px solid var(--rule); }
+.proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 40px; border-top: 1px solid var(--rule); }
+.proof div { padding: 24px 24px 0 0; margin-right: 24px; border-right: 1px solid var(--rule); }
+.proof div:last-child { border: 0; margin: 0; }
+.proof strong { display: block; font: 700 italic clamp(2.6rem, 5vw, 3.8rem)/.95 var(--display); }
+.proof strong small { font-size: .42em; font-style: normal; letter-spacing: .06em; color: var(--lime); margin-left: 6px; }
+.proof p { color: var(--dim); font-size: .98rem; margin-top: 8px; }
+.note { margin-top: 30px; padding: 16px 20px; border-left: 4px solid var(--lime); background: rgba(200, 245, 60, .06); max-width: 78ch; }
+
+/* Twenty-two yards */
+.yards { text-align: left; }
+.ruler { margin: 40px 0 34px; height: 64px; position: relative; background: var(--pitch); clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%); }
+.ruler::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 22 - 2px), rgba(10, 15, 31, .5) calc(100% / 22 - 2px) calc(100% / 22)); }
+.ruler span { position: absolute; top: 50%; translate: 0 -50%; font: 700 italic 1.5rem/1 var(--display); color: var(--ink); letter-spacing: .04em; background: var(--pitch); padding: 4px 12px; }
+.ruler span:first-child { left: 38px; } .ruler span:last-child { right: 38px; }
+
+/* Pilot */
+.pilot { background: var(--lime); color: var(--ink); }
+.pilot .page { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(26px, 5vw, 70px); align-items: start; }
+.pilot p { color: #222b14; }
+.pilot .plate { background: var(--ink); color: var(--lime); margin-top: 28px; }
+.pilot ul { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--ink); }
+.pilot li { padding: 15px 0 14px; border-bottom: 1px solid rgba(10, 15, 31, .3); font-weight: 500; }
+.pilot li b { font: 700 1.2rem/1 var(--display); text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: 4px; }
+#contact:empty { display: none; }
+#contact { margin-top: 18px; font-weight: 600; }
+
+footer { padding: 34px 0 44px; color: var(--dim); font-size: .92rem; }
+footer .page { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
+
+@media (max-width: 860px) {
+  .hero .page, .split, .pilot .page { grid-template-columns: 1fr; }
+  .split.flip > :first-child { order: 0; }
+  .net { max-width: 460px; }
+  nav a:not(.go) { display: none; }
+  .steps, .proof { grid-template-columns: 1fr; }
+  .steps li, .proof div { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--rule); padding: 22px 0; }
+  .sheet th { width: auto; white-space: normal; font-size: 1.25rem; }
+  .sheet td.what { display: none; }
+  .sheet td.eg { width: auto; font-size: 1.6rem; }
+  .facts li { border: 0; margin: 0; padding: 10px 18px 9px 0; }
+  .shot, .split.flip .shot { transform: none; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .plate { transition: none; } .badge, .inset { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="page">
+    <a class="mark" href="#top" aria-label="Critech.ai, back to the top"><i></i><i></i><span>CRITECH<b>.AI</b></span></a>
+    <nav aria-label="Sections">
+      <a href="#ball">Every ball</a>
+      <a href="#academies">Academies</a>
+      <a href="#accuracy">Accuracy</a>
+      <a class="go" href="#pilot">Run a pilot</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <div class="page">
+    <div>
+      <h1>Every ball, <span>measured.</span></h1>
+      <p class="lead">Critech.ai turns one phone on a tripod into ball tracking for your nets. Speed, length, line, swing and an LBW review for every delivery, minutes after it is bowled.</p>
+      <div class="acts">
+        <a class="plate" href="#pilot">Run a pilot at your academy</a>
+        <a class="plate quiet" href="#ball">See what you get</a>
+      </div>
+      <ul class="facts">
+        <li>One phone, no sensors</li>
+        <li>Leather or tennis ball</li>
+        <li>Junior pitch lengths</li>
+      </ul>
+    </div>
+    <div>
+      <div class="net" id="net" role="img" aria-label="Animation of a delivery being tracked down a pitch: the ball's path, where it bounced, its speed and its length.">
+        <canvas id="pitch" width="800" height="1000"></canvas>
+        <div class="inset" aria-hidden="true">
+          <small>Pitch map</small>
+          <svg viewBox="0 0 62 120"><rect width="62" height="120" fill="#C9B48A"/><rect y="12" width="62" height="24" fill="#AE9870"/><rect y="48" width="62" height="12" fill="#AE9870"/><rect x="28" width="6" height="120" fill="#9B90DC" opacity=".55"/><path d="M0 7h62M0 113h62" stroke="#FBF8EE" stroke-width="1.2"/><circle id="dot" cx="31" cy="40" r="5.5" fill="#C8F53C" stroke="#fff" stroke-width="1.6"/></svg>
+          <b id="zone">Good length</b><span id="metres">6.4 m from the stumps</span>
+        </div>
+        <div class="badge" aria-hidden="true"><small>Speed</small><strong id="speed">132</strong><em>KM/H</em></div>
+      </div>
+      <p class="caption">Illustration with example deliveries. The same badge and pitch map are drawn on every clip the app exports.</p>
+    </div>
+  </div>
+</div>
+
+<section class="card" id="ball">
+  <div class="page">
+    <div class="intro">
+      <h2>The report for one ball</h2>
+      <p class="dim">Each delivery in a session is found, clipped and measured on its own. Step through them ball by ball, or filter by length and line.</p>
+    </div>
+    <table class="sheet">
+      <caption>Example values for one delivery. Swing and release point need a clear view of the ball from the hand.</caption>
+      <tbody>
+        <tr><th scope="row">Speed</th><td class="what">Out of the hand, and again after it pitches</td><td class="eg">132 <small>KM/H</small></td></tr>
+        <tr><th scope="row">Length</th><td class="what">Where it pitched, in metres from the stumps and as a zone</td><td class="eg">6.4 <small>M, GOOD</small></td></tr>
+        <tr><th scope="row">Line</th><td class="what">Off stump, on the stumps or down leg, at the bounce and at the wicket</td><td class="eg">12 <small>CM OFF</small></td></tr>
+        <tr><th scope="row">Swing and turn</th><td class="what">Sideways movement in the air, and the change of direction off the pitch</td><td class="eg">2.1&deg; <small>TO OFF</small></td></tr>
+        <tr><th scope="row">Release point</th><td class="what">Height and width of the hand at the moment the ball leaves it</td><td class="eg">2.05 <small>M HIGH</small></td></tr>
+        <tr><th scope="row">LBW review</th><td class="what">Pitching, impact and wickets, with the path carried on to the stumps</td><td class="eg">Umpire's call</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="how">
+  <div class="page">
+    <div class="intro"><h2>Three steps to a measured session</h2></div>
+    <ol class="steps">
+      <li><h3>Set the phone</h3><p>Put it on a tripod behind the bowler's stumps with both sets of stumps in the picture. The app finds the stumps and asks you to confirm.</p></li>
+      <li><h3>Bowl</h3><p>Record the whole session in one take, or upload a video you already have. Slow motion at 240 frames a second gives the sharpest numbers.</p></li>
+      <li><h3>Review</h3><p>Every ball comes back with its path, a 3D replay and its numbers. Tag who bowled and who faced, and the session builds into a record.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="replay" style="padding-top:0">
+  <div class="page split">
+    <figure class="shot tall"><img src="img/replay.jpg" alt="The app's 3D replay: a pitch seen from behind the bowler with the ball in flight and the length zones marked." width="800" height="1060"><figcaption>3D replay in the app, from a real indoor-net delivery.</figcaption></figure>
+    <div>
+      <h2>See it from any end</h2>
+      <p class="lead" style="margin-top:18px">The replay is rebuilt from the measured flight of the ball, so you can watch the same delivery from behind the bowler, side on, or from the batter's end.</p>
+      <ul class="points">
+        <li><b>Drawn from the measurement.</b> <span>Nothing is animated by hand. If a ball could not be measured, there is no replay for it.</span></li>
+        <li><b>Tracked and predicted are kept apart.</b> <span>What the camera saw is a solid line. What we project beyond the pad is dashed.</span></li>
+        <li><b>Clips worth sharing.</b> <span>One slow-motion clip per ball with the speed and pitch map on it, cut for you.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="academies" style="padding-top:0">
+  <div class="page split flip">
+    <figure class="shot tall"><img src="img/dashboard.jpg" alt="The player dashboard in the app: balls bowled, average and fastest speed, a pitch map of where each ball landed and a beehive at the stumps." width="800" height="1066"><figcaption>Player dashboard in the app, across five sessions.</figcaption></figure>
+    <div>
+      <h2>Built for a coach with a squad</h2>
+      <p class="lead" style="margin-top:18px">One coach, one phone, many players. Critech keeps each player's deliveries together across every session they bowl or bat in.</p>
+      <ul class="points">
+        <li><b>Squad and tagging.</b> <span>Mark who bowled and who faced each ball, the result, and where the shot went.</span></li>
+        <li><b>Player dashboard.</b> <span>Speeds, lengths, pitch map, beehive and wagon wheel for one player, as bowler or batter.</span></li>
+        <li><b>Session report.</b> <span>A one-page report for each session to send to a player or a parent.</span></li>
+        <li><b>Pitches of any length.</b> <span>Set the pitch from 15 to 22 yards, so junior nets measure correctly.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="honest" id="accuracy">
+  <div class="page">
+    <div class="intro">
+      <h2>Numbers we will stand behind</h2>
+      <p class="lead">A tracker is only worth using if a coach can trust it. So we test ours against deliveries where the right answer is known, and we tell you when we are not sure.</p>
+    </div>
+    <div class="proof">
+      <div><strong>0.7<small>KM/H</small></strong><p>Typical speed error across 15 simulated deliveries with known answers. The worst case was 4.4 km/h.</p></div>
+      <div><strong>7<small>CM</small></strong><p>Typical error in where the ball pitched, on the same simulated deliveries. The worst case was 39 cm.</p></div>
+      <div><strong>0<small>WRONG</small></strong><p>LBW decisions given wrongly in that test. 13 were right, and 2 were withheld because repeated runs disagreed.</p></div>
+    </div>
+    <p class="note">These figures come from simulation. Testing on real nets against a speed gun is under way, and we will publish those results here when they are in. With stumps visible at one end only, figures are marked approximate and no decision is given.</p>
+  </div>
+</section>
+
+<section class="yards" id="story">
+  <div class="page">
+    <h2>The same 22 yards, everywhere</h2>
+    <div class="ruler" aria-hidden="true"><span>STUMPS</span><span>22 YARDS</span></div>
+    <div class="split" style="align-items:start">
+      <p class="lead">A cricket pitch is the same length on a maidan in Mumbai and at a county ground in England. Critech is cricket technology for anyone with a net, a ball and a phone.</p>
+      <p class="dim">Critech is built in India, where nets are crowded, pitches are often short and tennis balls are as common as leather. We build for those conditions first, because a tracker that works there will work at any net in the world.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pilot" id="pilot">
+  <div class="page">
+    <div>
+      <h2>Run a pilot at your academy</h2>
+      <p class="lead" style="margin-top:18px;color:#222b14">We are working with a small number of academies before launch. The pilot is free. In return we ask for honest feedback and permission to learn from the footage.</p>
+      <a class="plate" id="ask" href="#pilot">Ask about a pilot</a>
+      <p id="contact"></p>
+    </div>
+    <ul>
+      <li><b>What you need</b>A phone that records slow motion, a tripod and one net.</li>
+      <li><b>What we do</b>Set it up with your coach and measure a first session together.</li>
+      <li><b>What you keep</b>Every player's numbers, clips and session reports from the pilot.</li>
+      <li><b>Players under 18</b>We ask the academy to tell parents their children are being filmed, and why.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="page">
+    <a class="mark" href="#top" aria-label="Critech.ai"><i></i><i></i><span>CRITECH<b>.AI</b></span></a>
+    <span>Built in India for cricket everywhere.</span>
+  </div>
+</footer>
+
+<script>
+// Where pilot requests go. Leave empty until there is an address people can write to.
+const CONTACT_EMAIL = "";
+
+if (CONTACT_EMAIL) {
+  document.getElementById("ask").href = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent("Critech.ai pilot");
+  document.getElementById("contact").textContent = "Or write to " + CONTACT_EMAIL;
+}
+
+// ---- The net in the hero: example deliveries, drawn in perspective from behind the bowler.
+(() => {
+  const net = document.getElementById("net"), canvas = document.getElementById("pitch"), g = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height, L = 20.12;
+  const cam = { y: -5.2, z: 2.35, f: 1500, horizon: 318 };
+  const P = (x, y, z) => { const d = y - cam.y; return [W / 2 + cam.f * x / d, cam.horizon + cam.f * (cam.z - z) / d]; };
+  const quad = (pts, fill) => { g.beginPath(); pts.forEach((p, i) => { const q = P(...p); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fillStyle = fill; g.fill(); };
+  const zones = [[0, 2, "Yorker"], [2, 6, "Full"], [6, 8, "Good length"], [8, 99, "Short"]];
+  const zoneOf = m => zones.find(z => m >= z[0] && m < z[1])[2];
+  // Example deliveries: speed, length from the batter's stumps (m), line at the bounce and at the stumps (m), height at the stumps (m).
+  const balls = [
+    { speed: 132, length: 6.4, from: -0.5, line: -0.12, at: 0.02, high: 0.55 },
+    { speed: 118, length: 3.1, from: 0.45, line: 0.10, at: -0.06, high: 0.32 },
+    { speed: 126, length: 9.2, from: -0.4, line: -0.30, at: -0.34, high: 0.95 },
+  ];
+  const at = (b, t) => {                       // t: 0 at release, 1 at the bounce, 2 at the stumps
+    const yb = L - b.length;
+    if (t <= 1) return [b.from + (b.line - b.from) * t, 1.2 + (yb - 1.2) * t, (1 - t) * (2.05 + 1.5 * t)];
+    const s = t - 1;
+    return [b.line + (b.at - b.line) * s, yb + (L - yb) * s, b.high * s + 0.5 * b.length / 9 * s * (1 - s)];
+  };
+  function scene() {
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#0c2f1a"); sky.addColorStop(.32, "#16482a"); sky.addColorStop(1, "#1d5a31");
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    quad([[-1.525, -3, 0], [1.525, -3, 0], [1.525, L + 1.6, 0], [-1.525, L + 1.6, 0]], "#C9B48A");
+    zones.forEach((z, i) => { if (i % 2 === 0) quad([[-1.525, L - Math.min(z[1], L), 0], [1.525, L - Math.min(z[1], L), 0], [1.525, L - z[0], 0], [-1.525, L - z[0], 0]], "rgba(120,98,56,.38)"); });
+    quad([[-0.114, 0, 0], [0.114, 0, 0], [0.114, L, 0], [-0.114, L, 0]], "rgba(143,139,216,.6)");
+    for (const y of [1.22, L - 1.22, 0, L]) quad([[-1.32, y - 0.03, 0], [1.32, y - 0.03, 0], [1.32, y + 0.03, 0], [-1.32, y + 0.03, 0]], "#FBF8EE");
+    for (const y of [L, 0]) for (const x of [-0.114, 0, 0.114]) {
+      const a = P(x, y, 0), b = P(x, y, 0.711);
+      g.strokeStyle = "#EAD9A6"; g.lineWidth = Math.max(2.5, 60 / (y - cam.y)); g.lineCap = "round"; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+    }
+  }
+  function ball(b, upTo) {
+    g.lineWidth = 5; g.lineJoin = g.lineCap = "round"; g.strokeStyle = "#E3262D"; g.beginPath();
+    for (let t = 0; t <= upTo; t += 0.02) { const p = P(...at(b, t)); t ? g.lineTo(...p) : g.moveTo(...p); }
+    g.stroke();
+    if (upTo >= 1) { const p = P(b.line, L - b.length, 0); g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.ellipse(p[0], p[1], 15, 7, 0, 0, 7); g.stroke(); }
+    const w = at(b, upTo), p = P(...w), r = Math.max(5, 150 / (w[1] - cam.y));
+    const shade = P(w[0], w[1], 0); g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(shade[0], shade[1], r * 1.1, r * .45, 0, 0, 7); g.fill();
+    g.fillStyle = "#E3262D"; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.arc(p[0] - r * .3, p[1] - r * .3, r * .3, 0, 7); g.fill();
+  }
+  function label(b) {
+    document.getElementById("speed").textContent = b.speed;
+    document.getElementById("zone").textContent = zoneOf(b.length);
+    document.getElementById("metres").textContent = b.length.toFixed(1) + " m from the stumps";
+    const dot = document.getElementById("dot");
+    dot.setAttribute("cy", 7 + 106 * b.length / L); dot.setAttribute("cx", 31 + b.line / 1.525 * 31);
+  }
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) { scene(); ball(balls[0], 2); label(balls[0]); net.classList.add("shown"); return; }
+  let n = 0, began = performance.now();
+  const flight = 1500, hold = 2600;
+  label(balls[0]);
+  function frame(now) {
+    let e = now - began;
+    if (e > flight + hold) { n = (n + 1) % balls.length; began = now; e = 0; net.classList.remove("shown"); label(balls[n]); }
+    const t = Math.min(2, e / flight * 2);
+    scene(); ball(balls[n], t);
+    if (t >= 1 && !net.classList.contains("shown")) net.classList.add("shown");
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
