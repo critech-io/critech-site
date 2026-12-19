@@ -206,3 +206,23 @@ footer .small { flex-basis: 100%; font-size: .86rem; }
   .asks summary { font-size: 1.3rem; }
   footer nav a:not(.go) { display: inline; }
 }
+
+/* New in the app: whole phone screens side by side, or a row to swipe on a phone. */
+.fresh { padding-bottom: clamp(60px, 8vw, 116px); }
+.phones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 32px); }
+.phones img { width: 100%; border: 1px solid var(--rule); border-radius: 22px; }
+.phones h3 { margin: 20px 0 8px; }
+.phones p { color: var(--dim); font-size: .98rem; }
+
+/* The filming lesson: the video, and the practice screen beside it */
+.lesson { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: clamp(24px, 4vw, 56px); align-items: center; margin-bottom: clamp(34px, 4vw, 56px); }
+.lesson video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--navy); border: 1px solid var(--rule); border-radius: 18px; }
+.lesson img { border: 1px solid var(--rule); border-radius: 20px; }
+.lesson figcaption { margin-top: 10px; font-size: .88rem; color: var(--dim); }
+
+@media (max-width: 860px) {
+  .phones { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(74%, 290px); overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -22px; padding: 0 22px 14px; scroll-padding-inline: 22px; }
+  .phones li { scroll-snap-align: start; }
+  .lesson { grid-template-columns: 1fr; }
+  .lesson .try { max-width: 250px; margin-inline: auto; }
+}
